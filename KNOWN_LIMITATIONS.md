@@ -1,20 +1,24 @@
-# KORTRADE-TRACE — limites connues
+# KORTRADE-TRACE — limites connues au commit courant
+
+**Référence :** `8bd7bebba9a024620978db3590a1c38058f30906`. Certains rapports antérieurs décrivent le commit `89d2810`, dont l’arbre était vide. Le dépôt actuel contient des documents, mais aucun code produit.
 
 ## Limite principale
 
-L’arbre Git de la branche `main` audité est vide. L’historique disponible montre un README de deux lignes ajouté dans le commit initial `108fa76`, puis supprimé dans `89d2810`. Aucun code d’application ou artefact de déploiement n’est présent.
+Le dépôt suivi contient 25 fichiers Markdown et aucun source exécutable, manifeste, migration, suite de tests, CI ou configuration de déploiement. L’historique explique l’évolution documentaire depuis le README initial puis sa suppression; les commits ultérieurs ont ajouté des rapports et plans, pas une application.
 
 ## Conséquences
 
-- Les fonctions du produit ne sont pas disponibles ni démontrables.
-- Les tests fonctionnels et de sécurité ne peuvent pas être exécutés.
-- L’authentification, les autorisations et l’isolation tenant ne sont pas vérifiables.
-- Aucun traitement sécurisé de documents ou journal de traçabilité n’est démontré.
-- Les sorties IA, la validation de schémas et la revue humaine ne sont pas démontrées.
-- Les performances, l’accessibilité et l’adaptation mobile ne sont pas mesurables.
-- Le déploiement, la surveillance, les sauvegardes et la récupération ne sont pas définis.
-- Aucun utilisateur, client, fournisseur, transaction ou résultat commercial n’est attesté.
+- Aucun écran, compte utilisateur, API ou workflow produit n’est disponible.
+- ID, INTEL, MATCH, DEAL, TRACE et NETWORK sont décrits ou envisagés, non implémentés.
+- Aucun utilisateur ne peut créer ou gérer de vrais profils, opportunités, documents ou transactions dans ce dépôt.
+- Authentification, autorisation, isolation tenant, stockage privé et journalisation ne sont pas vérifiables.
+- Aucun test logiciel n’existe; `unittest` a découvert 0 test. Aucun build ou endpoint n’est disponible.
+- Les paiements et autres intégrations sont documentés, pas connectés.
+- Aucun déploiement n’est configuré dans Git. Le connecteur Vercel n’a pas été autorisé et aucun URL de service n’a été fourni; état externe inconnu.
+- Performance, accessibilité et fonctionnement mobile ne sont pas mesurables.
+- Aucune sauvegarde/restauration ou preuve de capacité opérationnelle n’existe.
+- Les listes de prospects sont des recherches documentaires; elles ne représentent ni clients ni partenaires contactés/qualifiés.
 
-## Portée des rapports
+## Portée
 
-Les rapports d’audit de ce commit reflètent uniquement le contenu réellement inspecté et les vérifications de dépôt exécutées. Ils ne valident pas une copie locale, un autre dépôt, un service distant ou une version antérieure non présente dans les références récupérées. Le statut est `NOT_READY` jusqu’à restauration et audit de l’application réelle.
+Les constats détaillés sont dans `REPOSITORY_AUDIT_REPORT.md` et `FEATURE_EVIDENCE_REGISTER.md`, au commit de référence. Ils ne certifient pas une copie locale, un autre dépôt, une branche non observée ou un déploiement externe. Statut logiciel : **`DOCUMENTATION_ONLY` / `NOT_READY`** jusqu’à décision architecturale, implémentation et tests vérifiables.
