@@ -78,4 +78,4 @@ Aucun test produit n’est fourni ni détecté. Il n’existe donc pas de résul
 
 ## Référence Git
 
-Commit d’audit à créer après vérification : les rapports demandés uniquement, sans ajout de fonctionnalité ni code produit. Le SHA définitif est communiqué après commit. Le push est tenté séparément et son résultat est rapporté sans le supposer.
+Le premier commit contenant les sept rapports est `7baafdc7fad4a5c3ae590d4c562f065ed29f3388`. Il a été poussé sur `origin/main`. Aucun code produit ni nouvelle fonctionnalité n’a été ajouté.
