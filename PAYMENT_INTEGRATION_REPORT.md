@@ -1,0 +1,50 @@
+# KORTRADE-TRACE — rapport de prestataires de paiement
+
+**Recherche documentaire : 21 décembre 2026.** Les conditions changent; revalider directement auprès du prestataire et dans le contrat avant ouverture de compte ou intégration. Le dépôt ne contient aucun module de paiement.
+
+## Conclusion opérationnelle
+
+Pour une société opérant au Sénégal, mener une qualification commerciale d’abord auprès de **Wave Business**, **Orange Money Sénégal** et **Flutterwave**. Les pages officielles établissent des capacités locales pertinentes, mais ne remplacent pas l’approbation KYB, le contrat marchand, la vérification de règlement ni les essais de production. Ne déclarer aucun de ces moyens « intégré » ou prêt à encaisser.
+
+Garder une abstraction interne indépendante du prestataire : `createCheckout`, `verifyPayment`, `refund`, `normalizeEvent`, `reconcile`, `providerCapabilities`. Ne pas abstraire au point d’effacer les différences de devise, disponibilité, remboursements et consentement récurrent. Par défaut, les services peuvent utiliser facture et rapprochement manuel selon validation du comptable/conseil; paiement en ligne activé uniquement après vérifications ci-dessus.
+
+## Comparatif fondé sur les sources officielles
+
+| Prestataire | Éligibilité / couverture documentée | Devises et encaissement | Règlement et frais publics | Remboursements, récurrence, sécurité |
+|---|---|---|---|---|
+| **Wave Business / Checkout** | Offre entreprise et portail développeur; la documentation cite des clés d’affaires `wave_sn_prod_…` et requiert un wallet/API autorisé. L’accès effectif reste soumis à validation Wave. | Checkout API documente le montant et `XOF`; paiement client via session hébergée. | Wave Business indique pour les paiements en personne : premiers **20 000 CFA/jour** sans frais, puis 1 %; ce tarif de l’application marchande ne doit pas être extrapolé au Checkout API. Le délai de versement Checkout vers compte bancaire n’est pas précisé dans les pages consultées : demander confirmation écrite. | Endpoint de remboursement d’une session documenté; webhook `checkout.session.completed` et statut `payment_status=succeeded`. Signature webhook HMAC-SHA256 `Wave-Signature`, horodatage anti-rejeu, identifiant d’événement pour idempotence; API keys protégées, IP allow-list et signature conseillées. Pas de facturation récurrente établie dans les pages consultées : prévoir renouvellement manuel et nouveau checkout tant que capacité/consentement récurrent n’est pas confirmé par Wave. |
+| **Orange Money Sénégal – Paiement Internet** | Orange Business Sénégal propose encaissement marchand et internet aux entreprises/organismes après demande à un attaché commercial/portail; API et assistance d’intégration annoncées. Contrat et activation requis. | Paiements Orange Money; montants en XOF à confirmer avec le contrat et l’API. | Souscription annoncée gratuite, pas de redevance; le partenaire paie **1 %** des encaissements. Les fonds sont reversés sur le compte bancaire partenaire au plus tard **J+5**, après déduction des frais. Les frais sont ceux publiés dans la FAQ au jour de recherche; confirmer offre et délai contractuels. | La page consultée n’expose pas les détails de l’API de remboursement, de webhook ou de paiement récurrent. Ne rien supposer : demander documentation technique, signature/authentification webhook, procédure d’annulation/remboursement et support du récurrent avant intégration. |
+| **Flutterwave** | Documentation officielle recense le mobile money francophone pour le Sénégal; activation du compte marchand, KYB et méthodes visibles pour le compte sont à vérifier. | API mobile money francophone accepte `XOF` ou `XAF`; le guide cite SN/Sénégal. Paiements carte également listés au tarif régional, sous réserve de disponibilité par compte et parcours. | Page officielle d’encaissement Sénégal : **4,8 %** cartes locales, **4,8 %** cartes internationales, **2,0 %** mobile money. Page distincte de transferts : Sénégal mobile money **2 %**, virement bancaire **1 500 XOF**. Ces frais d’encaissement et de décaissement ne sont pas interchangeables; éventuelle conversion, taxes, réserves et délai exact de règlement à confirmer au contrat. | Documentation Refunds : remboursements totaux/partiels, débités du solde disponible ou du prochain règlement; délais publiés : cartes 3–15 jours, mobile money 3–5 jours, banque 24 h, à confirmer selon réseau. Webhook secret hash `verif-hash`; vérifier chaque notification puis re-vérifier l’opération via API et comparer montant, devise, référence et statut. Docs mentionnent paiements récurrents/mandats, cartes tokenisées et plans, mais n’établissent pas que chaque méthode locale sénégalaise supporte les prélèvements : ne jamais présumer l’éligibilité mobile money au récurrent. |
+| **Paystack** | **À écarter pour un marchand sénégalais aujourd’hui** : la page officielle « Find out as soon as Paystack launches in your country » place explicitement le Sénégal dans le formulaire d’alerte de lancement. Cela ne prouve pas l’ouverture d’un compte marchand local. | Aucune devise ou méthode locale annoncée pour le Sénégal dans cette page. | Prix généraux Paystack non pertinents sans pays marchand éligible. | Ne pas intégrer pour une entreprise sénégalaise tant que Paystack ne confirme pas par écrit l’éligibilité et les conditions de règlement. |
+| **Stripe** | Éligibilité d’une société sénégalaise **non établie** par les extraits consultés de la page officielle d’accessibilité (liste dynamique non exposée dans le texte). Ne pas traiter Stripe comme option disponible au Sénégal sans confirmation explicite de Stripe. Une société étrangère distincte n’est pas une solution automatique et implique obligations propres. | À déterminer seulement pour un pays de compte éligible; aucune devise/settlement Sénégal retenu. | Tarification publiée pour d’autres marchés ne doit pas être appliquée à une entreprise sénégalaise non éligible. | Les produits Billing/Webhooks sont génériques; cela ne règle pas l’éligibilité pays. Exclu de la première intégration.
+
+## Décision par étapes
+
+1. **Demande de compte/KYB** : documents d’entreprise, bénéficiaires effectifs, compte de règlement, domaines, activité commerciale et pays clients acceptés.
+2. **Conditions écrites** : frais complets, frais de remboursement/chargeback, devises et conversion, retenues/réserves, limites, seuil et calendrier des règlements, modalités de résiliation.
+3. **Capacités techniques** : environnement sandbox, API de vérification, statut final, idempotence, identifiants d’événement, remboursement partiel, récurrent par méthode, disponibilité, support et procédure d’incident.
+4. **Sécurité** : clés serveur dans un coffre de secrets, privilèges limités, rotation, validation cryptographique des webhooks, fenêtre anti-rejeu, déduplication, tests de falsification et journaux sans données de carte.
+5. **Activation progressive** : un seul provider local d’abord, rapprochement quotidien, procédure manuelle de secours. Basculer un autre moyen seulement après tests et approbation. Aucune transaction de production fictive.
+
+## Workflows d’état
+
+Une page de retour de paiement signifie uniquement « retour du navigateur ». Le statut devient `PAYMENT_CONFIRMED` après webhook authentifié **et** vérification serveur auprès du prestataire, ou par rapprochement manuel indépendant et preuve suffisante. En cas de désaccord, garder en attente et suspendre les droits payants. Un remboursement demandé est un processus distinct jusqu’à confirmation finale.
+
+Pour une facture manuelle : créer numéro et instantané des lignes, envoyer les coordonnées de paiement approuvées, enregistrer une référence reçue, vérifier par relevé/provider et faire approuver l’opération par un rôle autorisé. Conserver la facture comme `INVOICE_PENDING` jusqu’au rapprochement. La facturation fiscale, numérotation, taxes, devises et obligations d’archivage doivent être déterminées avec un professionnel qualifié au Sénégal; ce rapport n’est pas un avis juridique ou fiscal.
+
+## Références officielles
+
+- Wave Business, modèle marchand et frais d’encaissement en personne : https://www.wave.com/en/business/ (consulté le 21 décembre 2026).
+- Wave Checkout API, devise XOF, création de session et remboursement : https://docs.wave.com/checkout (consulté le 21 décembre 2026).
+- Wave Webhooks, signatures HMAC, répétition et identifiants d’événement : https://docs.wave.com/webhook (consulté le 21 décembre 2026).
+- Orange Business Sénégal, FAQ de Paiement Internet/marchand, frais partenaire et règlement au plus tard J+5 : https://espaceclientv2.orange.sn/orange-money (consulté le 21 décembre 2026).
+- Flutterwave Coverage : https://developer.flutterwave.com/docs/coverage (page indiquée comme mise à jour le 2 octobre 2026; widget dynamique).
+- Flutterwave, tarification de réception : https://flutterwave.com/sn/support/pricing/pricing-for-receiving-payment (consulté le 21 décembre 2026).
+- Flutterwave, mobile money francophone (SN, XOF/XAF) : https://developer.flutterwave.com/docs (API Francophone Mobile Money dans la documentation v4; consulté le 21 décembre 2026).
+- Flutterwave, tarifs de transferts et versements : https://flutterwave.com/sn/support/pricing/pricing-for-transfers-and-payouts (consulté le 21 décembre 2026).
+- Flutterwave Refunds : https://developer.flutterwave.com/docs/refunds (consulté le 21 décembre 2026).
+- Flutterwave Webhooks : https://developer.flutterwave.com/docs/webhooks (consulté le 21 décembre 2026).
+- Paystack pays de lancement, Sénégal présent dans le formulaire d’alerte : https://paystack.com/countries (consulté le 21 décembre 2026).
+- Stripe global availability : https://stripe.com/global (consulté le 21 décembre 2026; contenu de la liste pays dynamique, Sénégal non vérifiable depuis l’extraction textuelle).
+
+**État d’implémentation** : aucun prestataire n’est connecté; aucun secret/API/webhook ou paiement réel n’est présent dans le dépôt. Ce rapport recommande une qualification et une architecture, pas une intégration achevée.
